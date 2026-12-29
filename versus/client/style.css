@@ -1,0 +1,102 @@
+@import "tailwindcss";
+@import "@fontsource-variable/outfit";
+@source "./";
+
+/*
+ * Blockfall Versus theme. Change a colour here and every page follows.
+ * The canvas match screen has its own copy of these colours in render.ts.
+ */
+@theme {
+  --font-sans: "Outfit Variable", "Segoe UI", system-ui, sans-serif;
+  --font-emoji: "Segoe UI Emoji", "Apple Color Emoji", sans-serif;
+
+  --color-ink: #121318; /* page background, inputs */
+  --color-panel: #1d1f26; /* the floating dialog */
+  --color-card: #272a33; /* rows, cards, buttons */
+  --color-card-hover: #30343e;
+  --color-line: #343844; /* borders */
+  --color-edge: #3e4350; /* button and input borders */
+  --color-text: #f3f4f7;
+  --color-muted: #9da2ae;
+  --color-faint: #686d79;
+
+  --color-mine: #5fd0a0; /* your team, primary actions */
+  --color-mine-deep: #3fae80;
+  --color-mine-dark: #1f3d33;
+  --color-other: #b18cf2; /* the other team */
+  --color-other-deep: #8b62d9;
+  --color-live: #ff6b7a; /* playing / live */
+  --color-win: #7be3a0;
+  --color-lose: #ff8089;
+  --color-gold: #ffd166; /* HOST badge */
+
+  --animate-spin-slow: spin 0.9s linear infinite;
+  --animate-rise: rise 0.28s ease-out both;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(6px); }
+  }
+}
+
+@layer base {
+  html, body { @apply h-full font-sans text-text antialiased; }
+  body {
+    @apply flex items-center justify-center bg-ink;
+    /* Soft team-coloured glows over a faint block grid. */
+    background-image:
+      radial-gradient(60rem 40rem at 8% -10%, rgb(95 208 160 / 0.16), transparent 60%),
+      radial-gradient(55rem 40rem at 105% 110%, rgb(177 140 242 / 0.17), transparent 60%),
+      linear-gradient(rgb(255 255 255 / 0.028) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.028) 1px, transparent 1px);
+    background-size: auto, auto, 32px 32px, 32px 32px;
+    background-attachment: fixed;
+  }
+  canvas { @apply block; }
+  [hidden] { display: none !important; }
+  ::selection { @apply bg-mine/30; }
+  /* Slim scrollbars inside the dialog and lists. */
+  * { scrollbar-width: thin; scrollbar-color: var(--color-edge) transparent; }
+}
+
+/* Pieces that repeat across pages. Layout and one-off styling stay as utilities in the markup. */
+@layer components {
+  .dialog {
+    @apply absolute top-1/2 left-1/2 max-h-[calc(100vh-24px)] max-w-[92vw] min-w-[360px] -translate-x-1/2 -translate-y-1/2
+      overflow-y-auto rounded-3xl border border-white/8 bg-panel/80 px-9 py-7 text-center
+      shadow-[0_30px_80px_-20px_rgb(0_0_0/0.7),inset_0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-xl;
+  }
+  /* Each page fades in a little as it opens (main.ts sets .opening briefly on page changes). */
+  .dialog.opening > * { @apply animate-rise; }
+
+  .btn {
+    @apply inline-flex cursor-pointer flex-col items-center justify-center rounded-xl border border-edge bg-card px-5 py-2.5
+      font-semibold text-text shadow-[inset_0_1px_0_rgb(255_255_255/0.05)] transition duration-150
+      hover:-translate-y-px hover:border-faint hover:bg-card-hover active:translate-y-0 active:scale-[0.97]
+      focus-visible:ring-2 focus-visible:ring-mine/60 focus-visible:outline-none
+      disabled:pointer-events-none disabled:opacity-40;
+  }
+  .btn-primary {
+    @apply border-mine/40 bg-linear-to-b from-mine to-mine-deep text-ink
+      shadow-[0_8px_22px_-8px_rgb(95_208_160/0.65),inset_0_1px_0_rgb(255_255_255/0.3)]
+      hover:border-mine/60 hover:brightness-110;
+  }
+  .btn-sm { @apply rounded-lg px-3 py-1.5 text-[13px]; }
+  .field {
+    @apply w-[220px] rounded-xl border border-edge bg-ink/70 px-3.5 py-2.5 text-text transition outline-none
+      placeholder:text-faint focus:border-mine focus:ring-3 focus:ring-mine/20;
+  }
+  .section-label {
+    @apply inline-flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-muted uppercase;
+  }
+  .section-label::before { content: ''; @apply h-3 w-1 rounded-full bg-linear-to-b from-mine to-other; }
+  .chip { @apply rounded-md border border-white/8 bg-ink/80 px-1.5 py-px text-[11px] font-bold tracking-wide text-text; }
+  .avatar {
+    @apply inline-flex flex-none items-center justify-center rounded-full object-cover align-middle leading-none
+      font-bold text-white select-none;
+  }
+  .avatar.emoji { @apply bg-card font-emoji; }
+  /* Pulsing dot for anything live. */
+  .live-dot { @apply relative inline-flex size-2; }
+  .live-dot::before { content: ''; @apply absolute inset-0 animate-ping rounded-full bg-live opacity-70; }
+  .live-dot::after { content: ''; @apply relative inline-flex size-2 rounded-full bg-live; }
+}
